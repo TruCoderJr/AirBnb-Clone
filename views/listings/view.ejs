@@ -1,0 +1,202 @@
+<% layout( "/layouts/biolerplate") %>
+<script>
+  let token = "<%= mapToken %>";
+  let cor = <%- JSON.stringify(details.geometry.coordinates) %>;
+</script>
+
+<div class="container viewContainer">
+  <%- include('../includes/flash') %>
+  <div>
+    <h2><%= details.title %></h2>
+    <img
+      class="viewListing"
+      src="<%= details.image.url %>"
+      alt="<%= details.image.title %>"
+    />
+    <% if ( details.owner[0] != undefined) { %>
+    <p>Owned by <%=details.owner[0].username %></p>
+    <% } %>
+    <p class="card-text"><%= details.description %></p>
+    <p class="card-text"><% if (details.price != undefined) { %></p>
+
+    <p class="card-text">
+      &#x20B9;<%= details.price.toLocaleString("en-IN") %>/night
+    </p>
+
+    <% } %>
+    <p class="card-text"><%= details.location %></p>
+    <p class="card-text"><%= details.country %></p>
+    <% if (isLogin) { %> <% if (details.owner && details.owner._id > 0
+    &&details.owner._id.toString() == currentUserId._id.toString()) { %>
+    <div class="viewFormDiv">
+      <form action="/listings/<%= details._id %>/edit" method="GET">
+        <button class="btn btn-primary" type="submit">Edit</button>
+      </form>
+
+      <form action="/listings/<%= details._id %>/delete" method="get">
+        <!-- <form action="/listings/<%= details._id %>?_method=DELETE" method="POST"> -->
+        <!-- Add method override hidden input if needed for DELETE -->
+        <button class="btn btn-danger" type="submit">Delete</button>
+      </form>
+    </div>
+    <br />
+    <%} %> <%} else{ %>
+    <div class="viewFormDiv">
+      <form action="/listings/<%= details._id %>/edit" method="GET">
+        <button class="btn btn-primary" type="submit">Edit</button>
+      </form>
+
+      <form action="/listings/<%= details._id %>/delete" method="get">
+        <!-- <form action="/listings/<%= details._id %>?_method=DELETE" method="POST"> -->
+        <!-- Add method override hidden input if needed for DELETE -->
+        <button class="btn btn-danger" type="submit">Delete</button>
+      </form>
+    </div>
+    <br />
+    <%} %>
+
+    <hr />
+
+    <div class="forReview mt-4">
+      <h4 class="mb-3">User Reviews</h4>
+
+      <% if (details.review && details.review.length) { %>
+      <div class="row row-cols-1 g-4">
+        <% for (let ele of details.review) { %>
+        <div class="col mt-3">
+          <div
+            class="card shadow-sm border-primary p-2 d-flex flex-column justify-content-between"
+            style="margin-bottom: 0"
+          >
+            <div class="card-body">
+              <div class="pastedDate d-flex flex-row justify-content-between">
+                <p
+                  class="text-muted font-weight-light font-italic"
+                  style="margin: 0"
+                >
+                  <i class="bi card-text bi-person-circle card-subtitle"
+                    ><%= ele.author.username %></i>
+                </p>
+                <p
+                  class="text-muted font-weight-light font-italic"
+                  style="margin: 0"
+                >
+                  <i class="bi card-text bi-person-circle card-subtitle"
+                    ><%= ele.createdAt.toString().split(" ")[2]%> <%=
+                    ele.createdAt.toString().split(" ")[1]%> <%=
+                    ele.createdAt.toString().split(" ")[3]%></i
+                  >
+                </p>
+              </div>
+              <p style="margin: 0"><%= ele.comment %></p>
+            </div>
+            <div class="bg-transparent">
+              <p class="starability-result" data-rating="<%= ele.rating %>"></p>
+            </div>
+            <form
+              action="/listings/<%= details._id %>/reviews/<%= ele._id %>?_method=DELETE"
+              method="post"
+            >
+              <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+          </div>
+          <% } %>
+        </div>
+        <% } else { %>
+        <p class="text-muted">No reviews yet. Be the first to leave one!</p>
+        <% } %>
+      </div>
+      <br />
+      <hr />
+
+      <% if (isLogin) { %>
+
+      <div>
+        <h3 style="margin: 0; padding: 0; text-align: center">Leave Review:</h3>
+        <form
+          action="/listings/<%= details._id %>/reviews"
+          method="POST"
+          novalidate
+          class="needs-validation"
+        >
+          <div class="mb-3 has-validation">
+            <label for="comment" class="form-label">Comments:</label>
+            <textarea
+              id="comment"
+              name="review[comment]"
+              rows="3"
+              class="form-control"
+              placeholder="leave a comment"
+              required
+            ></textarea>
+            <div class="invalid-feedback">please leave some comment</div>
+          </div>
+
+          <label for="rating" class="form-label">Give rating:</label>
+
+          <fieldset class="starability-heart">
+            <input
+              type="radio"
+              id="no-rate"
+              class="input-no-rate"
+              name="review[rating]"
+              value="0"
+              checked
+              aria-label="No rating."
+            />
+            <input
+              type="radio"
+              id="second-rate1"
+              name="review[rating]"
+              value="1"
+            />
+            <label for="second-rate1" title="Terrible">1 star</label>
+            <input
+              type="radio"
+              id="second-rate2"
+              name="review[rating]"
+              value="2"
+            />
+            <label for="second-rate2" title="Not good">2 stars</label>
+            <input
+              type="radio"
+              id="second-rate3"
+              name="review[rating]"
+              value="3"
+            />
+            <label for="second-rate3" title="Average">3 stars</label>
+            <input
+              type="radio"
+              id="second-rate4"
+              name="review[rating]"
+              value="4"
+            />
+            <label for="second-rate4" title="Very good">4 stars</label>
+            <input
+              type="radio"
+              id="second-rate5"
+              name="review[rating]"
+              value="5"
+            />
+            <label for="second-rate5" title="Amazing">5 stars</label>
+          </fieldset>
+          <!-- </div> -->
+          <button class="btn btn-info" type="submit">Submit</button>
+        </form>
+      </div>
+
+      <%} else { %>
+      <button class="btn btn-info" type="submit">
+        I want to leave a comment
+      </button>
+      <%} %>
+    </div>
+
+    <div class="mapContainer mt-2 p-2">
+      <h3 style="padding: 0%">Where you’ll be</h3>
+      <div id="map"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/map.js"></script>
